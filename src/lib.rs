@@ -1,6 +1,6 @@
 //! A synchronisation primitive that stores the latest version of a value.
 
-use std::{mem::MaybeUninit, sync::atomic::AtomicU32, usize};
+use std::{mem::MaybeUninit, sync::atomic::AtomicU32};
 
 use async_lock::Mutex;
 use event_listener::Event;
@@ -16,7 +16,10 @@ pub struct VersionedWatch<T> {
 pub struct ValueVersion(pub u32);
 
 impl<T> VersionedWatch<T> {
+    // no defaults for this because its unclear whether new or new_with_value
+    // is a more reasonable default.
     /// Construct a new [`VersionedWatch`] with no value inside it.
+    #[allow(clippy::new_without_default)]
     pub const fn new() -> Self {
         Self {
             value: Mutex::new(MaybeUninit::uninit()),
@@ -28,7 +31,7 @@ impl<T> VersionedWatch<T> {
     pub const fn new_with_value(value: T) -> Self {
         Self {
             value: Mutex::new(MaybeUninit::new(value)),
-            version: AtomicU32::new(0),
+            version: AtomicU32::new(1),
             event: Event::new(),
         }
     }
@@ -153,4 +156,15 @@ impl<T> Drop for VersionedWatch<T> {
             unsafe { self.value.lock_blocking().assume_init_drop() };
         }
     }
+}
+
+#[test]
+fn version_loopback() {
+    let watch = VersionedWatch::new_with_value(());
+    assert!(watch.contains_value());
+    watch
+        .version
+        .store(u32::MAX, std::sync::atomic::Ordering::SeqCst);
+    watch.set(());
+    assert!(watch.contains_value());
 }
