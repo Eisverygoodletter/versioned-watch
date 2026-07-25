@@ -2,7 +2,7 @@
 name = "versioned-watch"
 version = "0.1.0"
 edition = "2024"
-
+license = "MIT"
 description = "Versioned latest-value synchronisation primitive"
 repository = "https://github.com/Eisverygoodletter/versioned-watch"
 readme = "README.md"
