@@ -165,15 +165,19 @@ pub struct LocalValue<T> {
 impl<T> LocalValue<T> {
     /// If the [`VersionedWatch`] has a new version of the value then update
     /// to that new value, otherwise keep the value and version the same.
+    /// Returns `Some(old_value)` if the value was changed.
     ///
     /// Versions loop around at [`u32::MAX`] so its possible that this check
     /// is inaccurate.
-    pub async fn update(&mut self, watch: &VersionedWatch<T>)
+    pub async fn update(&mut self, watch: &VersionedWatch<T>) -> Option<T>
     where
         T: Clone,
     {
         if watch.version() != self.version {
-            *self = watch.get_local_value().await;
+            Some(core::mem::replace(self, watch.get_local_value().await).value)
+        }
+        else {
+            None
         }
     }
 }
