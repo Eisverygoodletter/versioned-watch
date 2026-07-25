@@ -1,6 +1,6 @@
 use std::sync::atomic::AtomicBool;
 
-use smol_versioned_watch::VersionedWatch;
+use versioned_watch::VersionedWatch;
 
 #[test]
 fn drop_is_run() {

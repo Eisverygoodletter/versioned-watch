@@ -40,3 +40,6 @@ async fn thread_2() {
 
 
 Heavily inspired by `embassy-sync`'s Watch.
+
+## Contributing
+Feel free to send in issues and PRs!

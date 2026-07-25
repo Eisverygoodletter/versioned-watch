@@ -1,6 +1,6 @@
 use std::thread;
 
-use smol_versioned_watch::VersionedWatch;
+use versioned_watch::VersionedWatch;
 
 #[test]
 fn sync_get_set() {

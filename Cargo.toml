@@ -1,7 +1,13 @@
 [package]
-name = "smol-versioned-watch"
+name = "versioned-watch"
 version = "0.1.0"
 edition = "2024"
+
+description = "Versioned latest-value synchronisation primitive"
+repository = "https://github.com/Eisverygoodletter/versioned-watch"
+readme = "README.md"
+keywords = ["synchronisation", "async"]
+categories = ["asynchronous"]
 
 [dependencies]
 async-lock = "3.4.2"
