@@ -1,0 +1,11 @@
+[package]
+name = "smol-versioned-watch"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-lock = "3.4.2"
+event-listener = "5.4.1"
+
+[dev-dependencies]
+smol = "2.0.2"
