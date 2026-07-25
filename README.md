@@ -6,6 +6,8 @@ requirements:
 - The reading thread(s) use the value in a very hot loop
 - The value is seldom changed
 - The value is clonable
+- You don't care if the reading thread(s) miss the newest value once or twice
+  immediately after the value is written.
 
 Then this crate might be useful for you!
 
@@ -28,7 +30,7 @@ fn thread_1() {
 
 // reader thread
 async fn thread_2() {
-    let mut local_dur_setting = DURATION_CONFIG.get().await;
+    let mut local_dur_setting = DURATION_CONFIG.get_local_value().await;
     loop {
         // `update` only takes as much time as an atomicu32 read if nothing has
         // been changed, so it's faster (no locking).

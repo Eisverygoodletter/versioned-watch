@@ -1,10 +1,37 @@
 //! A synchronisation primitive that stores the latest version of a value.
+//! 
+//! ```rust
+//! # use std::time::Duration;
+//! use versioned_watch::VersionedWatch;
+//! // You can initialise it statically without a value
+//! static DURATION_CONFIG: VersionedWatch<Duration> = VersionedWatch::new();
+//! // writing thread
+//! # fn do_things_with_config(_: &Duration) {}
+//! fn thread_1() {
+//!     loop {
+//!         // .. change DURATION_CONFIG once in a while ..
+//!         DURATION_CONFIG.set(Duration::from_secs(2));
+//!     }
+//! }
+//! // reader thread
+//! async fn thread_2() {
+//!     let mut local_dur_setting = DURATION_CONFIG.get_local_value().await;
+//!     loop {
+//!         // `update` only takes as much time as an atomicu32 read if nothing has
+//!         // been changed, so it's faster (no locking).
+//!         local_dur_setting.update(&DURATION_CONFIG).await;
+//!         do_things_with_config(&local_dur_setting.value);  
+//!    }
+//! }
+//! ```
 
 use std::{mem::MaybeUninit, sync::atomic::AtomicU32};
 
 use async_lock::Mutex;
 use event_listener::Event;
 
+/// A synchronisation primitive which may or may not contain the latest
+/// version of a value.
 #[derive(Debug)]
 pub struct VersionedWatch<T> {
     value: Mutex<MaybeUninit<T>>,
@@ -12,6 +39,7 @@ pub struct VersionedWatch<T> {
     event: Event,
 }
 
+/// Encodes which version the value is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ValueVersion(pub u32);
 
@@ -46,7 +74,7 @@ impl<T> VersionedWatch<T> {
             },
         ) != 0
     }
-    /// Change the value of [`Watch`] and notify all listeners that it has
+    /// Change the value of [`VersionedWatch`] and notify all listeners that it has
     /// changed.
     pub fn set(&self, value: T) -> Option<T> {
         let mut lock = self.value.lock_blocking();
@@ -125,6 +153,9 @@ impl<T> VersionedWatch<T> {
     }
 }
 
+/// A local copy of a value obtained from a [`VersionedWatch`]. Call
+/// [`VersionedWatch::get_local_value`] to get one, then call [`Self::update`]
+/// to update it as the [`VersionedWatch`]'s value gets changed.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Copy)]
 pub struct LocalValue<T> {
     pub value: T,
